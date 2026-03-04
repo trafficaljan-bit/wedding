@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приглашение: Тагай & Мээрим</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fcf9f7;
+            --accent-color: #b8860b; /* Золотистый */
+            --text-color: #333;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* --- ЦВЕТОЧНАЯ РАМКА (ФОН) --- */
+        .corner-frame {
+            position: fixed; /* Фиксируем, чтобы не двигала текст */
+            top: 0; left: 0;
+            width: 100%; height: 100vh;
+            z-index: -1; /* Уводим в самый низ */
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .frame-top, .frame-bottom {
+            width: 100%;
+            height: auto;
+            opacity: 0.15;
+        }
+
+        .frame-bottom {
+            transform: scaleY(-1); /* Отражаем для нижних углов */
+        }
+
+        /* --- Экран конверта --- */
+        #intro-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease-out, visibility 1s ease-out;
+            cursor: pointer;
+        }
+
+        #intro-overlay img {
+            width: 90%;
+            max-width: 350px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+
+        #intro-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* --- Контент приглашения --- */
+        #main-content {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease 0.8s, transform 1s ease 0.8s;
+            padding: 80px 20px;
+            text-align: center;
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1; /* Текст выше рамки */
+        }
+
+        #main-content.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .names {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            color: var(--accent-color);
+            margin: 10px 0;
+        }
+
+        /* Таймер */
+        #timer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 40px 0;
+        }
+
+        .timer-item {
+            background: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            min-width: 60px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .timer-val { font-size: 1.5rem; font-weight: 600; display: block; }
+        .timer-label { font-size: 0.7rem; color: #777; text-transform: uppercase; }
+
+        .btn {
+            background: var(--accent-color);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 30px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(184, 134, 11, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .btn:hover { transform: scale(1.05); }
+
+        /* Лепестки */
+        #petals-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #petals-container.active { opacity: 1; }
+
+        .petal {
+            position: absolute;
+            background-color: #ffb6c1;
+            border-radius: 150% 0 150% 150%;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            10% { transform: translate(0, -10px) rotate(0deg); }
+            100% { transform: translate(100px, 105vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="corner-frame">
+        <img src="frame(2).png" class="frame-top" alt="">
+        <img src="frame(2).png" class="frame-bottom" alt="">
+    </div>
+
+    <div id="intro-overlay" onclick="openLetter()">
+        <img src="seal.png" alt="Восковая печать">
+        <div style="margin-top: 30px; letter-spacing: 3px; color: #888; font-size: 0.8rem;">АЧУУ ҮЧҮН БАСЫҢЫЗ</div>
+    </div>
+
+    <div id="petals-container"></div>
+
+    <div id="main-content">
+        <p style="letter-spacing: 5px; font-size: 0.9rem; color: #888;">ТОЙГО ЧАКЫРУУ</p>
+        <div class="names">Тагай & Мээрим</div>
+        <div class="date-text" style="font-size: 1.4rem; font-weight: 300;">5 апрель 2026</div>
+
+        <div id="timer">
+            <div class="timer-item"><span class="timer-val" id="days">0</span><span class="timer-label">Күн</span></div>
+            <div class="timer-item"><span class="timer-val" id="hours">0</span><span class="timer-label">Саат</span></div>
+            <div class="timer-item"><span class="timer-val" id="mins">0</span><span class="timer-label">Мүн</span></div>
+        </div>
+
+        <div style="font-size: 1.1rem; line-height: 1.6; margin: 40px 0;">
+            Кадырман коногубуз!<br>
+            Жашообуздагы эң бактылуу көз ирмемдерди сиздер менен бөлүшүүгө кубанычтабыз.<br>
+            Сиздерди <b>Тагай & Мээримдин</b> тоюнда күтөбүз!<br><br>
+            Салтанаттуу тоюбуз <strong style="color: var(--accent-color);">«UNO»</strong> ресторанында өтөт.<br>
+            <p>Сиздерди саат 17:00дө күтөбүз.</p>
+        </div>
+
+        <a href="https://2gis.kg/bishkek/geo/70000001092476183/74.542199,42.833394" target="_blank" class="btn">📍 КАРТАНЫ АЧУУ</a>
+        
+        <div style="margin-top: 50px; font-style: italic; color: #888; font-size: 0.9rem;">
+            Сиздерди терең урматтоо менен,<br>Тагай жана Мээрим
+        </div>
+    </div>
+
+    <script>
+        function openLetter() {
+            document.getElementById('intro-overlay').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('main-content').classList.add('show');
+            }, 800);
+
+            setTimeout(() => {
+                document.getElementById('petals-container').classList.add('active');
+                createPetals();
+            }, 1200);
+        }
+
+        const targetDate = new Date('April 5, 2026 17:00:00').getTime();
+        function updateTimer() {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+            if (diff > 0) {
+                document.getElementById('days').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById('hours').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById('mins').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            }
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        function createPetals() {
+            const container = document.getElementById('petals-container');
+            for (let i = 0; i < 30; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                petal.style.left = Math.random() * 100 + 'vw';
+                const size = Math.random() * 15 + 10 + 'px';
+                petal.style.width = size;
+                petal.style.height = size;
+                petal.style.animationDuration = Math.random() * 3 + 2 + 's';
+                petal.style.delay = Math.random() * 5 + 's';
+                container.appendChild(petal);
+            }
+        }
+    </script>
+</body>
+</html>
